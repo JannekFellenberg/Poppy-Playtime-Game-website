@@ -16,6 +16,14 @@ export async function registerRoutes(
   const existingChapters = await storage.getChapters();
   if (existingChapters.length === 0) {
     await storage.createChapter({
+      title: "Poppy Playtime Chapter 5",
+      subtitle: "",
+      imageUrl: "@assets/AD62BDCF-6B6E-4C24-A1BC-292326ADE250_1771369717942.png",
+      price: "", // No price yet
+      isReleased: false,
+      releaseDate: "2027-01-01T00:00:00.000Z", // Early 2027 placeholder
+    });
+    await storage.createChapter({
       title: "Poppy Playtime Chapter 1",
       subtitle: "A Tight Squeeze",
       imageUrl: "@assets/IMG_7520_1771369717942.png",
@@ -42,14 +50,6 @@ export async function registerRoutes(
       imageUrl: "@assets/IMG_7517_1771369717942.png",
       price: "19,75",
       isReleased: true,
-    });
-    await storage.createChapter({
-      title: "Poppy Playtime Chapter 5",
-      subtitle: "",
-      imageUrl: "@assets/AD62BDCF-6B6E-4C24-A1BC-292326ADE250_1771369717942.png",
-      price: "", // No price yet
-      isReleased: false,
-      releaseDate: "2027-01-01T00:00:00.000Z", // Early 2027 placeholder
     });
   }
 

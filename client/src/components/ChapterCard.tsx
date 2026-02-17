@@ -26,7 +26,7 @@ export function ChapterCard({ chapter, index }: ChapterCardProps) {
         <div 
           className={cn(
             "w-full h-full bg-cover bg-center transition-transform duration-700 ease-out group-hover:scale-105",
-            isUnreleased ? "blur-md scale-105 brightness-50" : ""
+            isUnreleased ? "blur-[2px] scale-105 brightness-50" : ""
           )}
           style={{ backgroundImage: `url(${chapter.imageUrl})` }}
         />
