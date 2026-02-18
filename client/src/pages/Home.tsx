@@ -69,7 +69,7 @@ export default function Home() {
             <a href="#" className="hover:text-primary transition-colors">SUPPORT</a>
           </div>
           <p className="text-white/20 text-xs font-mono">
-            &copy; {new Date().getFullYear()} Mob Entertainment, Inc. All rights reserved.
+            &copy; {new Date().getFullYear()} Mob Entertainment, Inc. All rights reserved. For any complaints, please contact us under projectplaytimeconnect@gmail.com.
           </p>
         </div>
       </footer>

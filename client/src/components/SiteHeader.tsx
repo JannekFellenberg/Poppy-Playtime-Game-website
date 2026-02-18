@@ -17,14 +17,14 @@ export function SiteHeader() {
   const handleSupport = () => {
     toast({
       title: "Support Information",
-      description: "Please contact us for legal inquiries or in-game issues at support@mobentertainment.com",
+      description: "Please contact us for legal inquiries or in-game issues at projectplaytimeconnect@gmail.com",
     });
   };
 
   const handleAbout = () => {
     toast({
       title: "About Us",
-      description: "Mob Entertainment is a multimedia company dedicated to creating unconventional stories and characters that stick with you forever. Creators of Poppy Playtime.",
+      description: "Mob Entertainment is a multimedia company dedicated to creating unconventional stories and characters that stick with you forever. Creators of Poppy Playtime. We want to offer you an immersive gaming experience and create a special world for you.",
     });
   };
 
