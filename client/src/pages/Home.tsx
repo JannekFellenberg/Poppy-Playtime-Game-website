@@ -20,16 +20,40 @@ export default function Home() {
       <SiteHeader />
 
       {/* Chapters Grid Section */}
-      <section className="relative pt-32 pb-24 px-4 container mx-auto z-10">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-20 max-w-7xl mx-auto">
-          {chapters?.map((chapter, index) => (
-            <div 
-              key={chapter.id} 
-              className={!chapter.isReleased ? "md:col-span-2 lg:col-span-3 lg:w-2/3 lg:mx-auto" : ""}
+      <section className="relative pt-40 pb-24 px-4 container mx-auto z-10">
+        <div className="flex flex-col gap-20 max-w-7xl mx-auto">
+          {/* Unreleased Section */}
+          <div className="space-y-12">
+            {chapters?.filter(c => !c.isReleased).map((chapter, index) => (
+              <div key={chapter.id} className="lg:w-2/3 lg:mx-auto">
+                <ChapterCard chapter={chapter} index={index} />
+              </div>
+            ))}
+          </div>
+
+          {/* Special Separator */}
+          {chapters?.some(c => !c.isReleased) && chapters?.some(c => c.isReleased) && (
+            <motion.div 
+              initial={{ opacity: 0, scaleX: 0 }}
+              whileInView={{ opacity: 1, scaleX: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 1 }}
+              className="relative h-px w-full bg-gradient-to-r from-transparent via-primary to-transparent my-8"
             >
-              <ChapterCard chapter={chapter} index={index} />
-            </div>
-          ))}
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-background px-4 text-primary font-display font-bold text-sm tracking-[0.3em] uppercase">
+                Released Chapters
+              </div>
+            </motion.div>
+          )}
+
+          {/* Released Section */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-20">
+            {chapters?.filter(c => c.isReleased).map((chapter, index) => (
+              <div key={chapter.id}>
+                <ChapterCard chapter={chapter} index={index} />
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
