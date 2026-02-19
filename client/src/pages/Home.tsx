@@ -33,17 +33,19 @@ export default function Home() {
 
           {/* Special Separator */}
           {chapters?.some(c => !c.isReleased) && chapters?.some(c => c.isReleased) && (
-            <motion.div 
-              initial={{ opacity: 0, scaleX: 0 }}
-              whileInView={{ opacity: 1, scaleX: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 1 }}
-              className="relative h-px w-full bg-gradient-to-r from-transparent via-primary to-transparent my-8"
-            >
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-background px-4 text-primary font-display font-bold text-sm tracking-[0.3em] uppercase">
-                Released Chapters
-              </div>
-            </motion.div>
+            <div className="space-y-20">
+              <motion.div 
+                initial={{ opacity: 0, scaleX: 0 }}
+                whileInView={{ opacity: 1, scaleX: 1 }}
+                viewport={{ once: true }}
+                transition={{ duration: 1 }}
+                className="relative h-px w-full bg-gradient-to-r from-transparent via-primary to-transparent my-8"
+              >
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-background px-4 text-primary font-display font-bold text-sm tracking-[0.3em] uppercase whitespace-nowrap">
+                  Released Chapters
+                </div>
+              </motion.div>
+            </div>
           )}
 
           {/* Released Section */}
