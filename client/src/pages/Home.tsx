@@ -82,11 +82,11 @@ export default function Home() {
                 </div>
                 <div className="flex items-center justify-between border-b border-white/5 pb-4">
                   <span className="text-white/60 uppercase tracking-widest text-sm">Co-Owner</span>
-                  <span className="text-white text-xl font-bold tracking-wider">Seth Belanger</span>
+                  <span className="text-white text-xl font-bold tracking-wider">Jannek Fellenberg</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-white/60 uppercase tracking-widest text-sm">Game Tester</span>
-                  <span className="text-white text-xl font-bold tracking-wider">Poppy Community</span>
+                  <span className="text-white text-xl font-bold tracking-wider">Abtin Jabar Kasim</span>
                 </div>
               </div>
             </div>
