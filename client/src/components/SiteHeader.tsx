@@ -1,14 +1,14 @@
 import { motion, AnimatePresence } from "framer-motion";
 import logoImg from "@assets/IMG_7523_1771370535766.png";
 import mobLogo from "@assets/IMG_3902_1771409980443.webp";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Menu, Info, LifeBuoy, UserPlus, X } from "lucide-react";
+import { Menu, Info, LifeBuoy, UserPlus, X, LogIn, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 
@@ -17,188 +17,204 @@ export function SiteHeader() {
   const [isJoinModalOpen, setIsJoinModalOpen] = useState(false);
   const [applyType, setApplyType] = useState<"tester" | "dev" | null>(null);
 
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<"login" | "register" | "verify">("login");
+  const [pendingEmail, setPendingEmail] = useState("");
+
+  useEffect(() => {
+    if (localStorage.getItem("user_session") === "true") setIsLoggedIn(true);
+  }, []);
+
   const isServerDown = true;
   const statusText = "⚠️ GAME SERVER DOWN: This will result in a delay in the release of chapter 5.";
   const FORM_ENDPOINT = "https://formspree.io/f/xvzbboog"; 
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const form = e.currentTarget;
-    const formData = new FormData(form);
+  const SECRET_KEY = "MOB"; 
 
-    try {
-      const response = await fetch(FORM_ENDPOINT, {
-        method: "POST",
-        body: formData,
-        headers: { 'Accept': 'application/json' }
-      });
-
-      if (response.ok) {
-        toast({
-          title: "Application Sent!",
-          description: "Ty for applying, we will respond throughout the email system.",
-        });
-        setIsJoinModalOpen(false);
-        setApplyType(null);
-        form.reset();
-      } else {
-        toast({
-          variant: "destructive",
-          title: "Error",
-          description: "Something went wrong. Please try again later.",
-        });
-      }
-    } catch (error) {
-      console.error("Submission error:", error);
+  const generateMasterCode = (email: string) => {
+    const namePart = email.split('@')[0].toLowerCase(); 
+    let base = namePart.length < 7 ? (namePart + "1234567").substring(0, 7) : namePart.substring(0, 3) + namePart.substring(namePart.length - 4);
+    let scrambled = "";
+    for (let i = 0; i < base.length; i++) {
+      scrambled += base.charCodeAt(i) % 2 === 0 ? base[i].toUpperCase() : base[i].toLowerCase();
     }
-  }
+    return scrambled + SECRET_KEY.toUpperCase();
+  };
+
+  const handleAuthSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    const email = formData.get("email") as string;
+    const password = formData.get("password") as string;
+
+    if (authMode === "register") {
+      setPendingEmail(email);
+      const generatedCode = generateMasterCode(email);
+      await fetch(FORM_ENDPOINT, {
+        method: "POST",
+        body: JSON.stringify({ subject: "🔐 NEW REGISTRATION", email, code: generatedCode }),
+        headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' }
+      });
+      localStorage.setItem(`user_${email}`, JSON.stringify({ email, password }));
+      setAuthMode("verify");
+    } else {
+      const storedUser = localStorage.getItem(`user_${email}`);
+      if (storedUser) {
+        const userData = JSON.parse(storedUser);
+        if (userData.password === password) {
+          setIsLoggedIn(true);
+          localStorage.setItem("user_session", "true");
+          setIsAuthModalOpen(false);
+          toast({ title: "Login successful!" });
+        } else { toast({ variant: "destructive", title: "Wrong password" }); }
+      } else { toast({ variant: "destructive", title: "Account not found" }); }
+    }
+  };
+
+  const handleApplySubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const lastApply = localStorage.getItem("last_apply_date");
+    const now = Date.now();
+    if (lastApply && now - parseInt(lastApply) < 7 * 24 * 60 * 60 * 1000) {
+      toast({ variant: "destructive", title: "Wait a week!", description: "You can only apply once per week." });
+      return;
+    }
+    const formData = new FormData(e.currentTarget);
+    const data = {
+      subject: `NEW APPLICATION: ${applyType?.toUpperCase()}`,
+      applicationType: applyType,
+      firstName: formData.get("firstName"),
+      lastName: formData.get("lastName"),
+      email: formData.get("email"),
+      discord: formData.get("discord") || "Not provided",
+      experience: formData.get("experience"),
+    };
+    const response = await fetch(FORM_ENDPOINT, {
+      method: "POST",
+      body: JSON.stringify(data),
+      headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' }
+    });
+    if (response.ok) {
+      localStorage.setItem("last_apply_date", now.toString());
+      toast({ title: "Application Sent!" });
+      setIsJoinModalOpen(false);
+      setApplyType(null);
+    }
+  };
 
   return (
     <>
       <AnimatePresence>
         {isServerDown && (
-          <motion.div
-            initial={{ y: -50, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: -50, opacity: 0 }}
-            className="fixed top-0 left-0 right-0 z-[100]"
-          >
-            <div className="bg-gradient-to-r from-red-900 via-red-600 to-red-900 border-b border-white/20 shadow-[0_0_15px_rgba(220,38,38,0.5)]">
-              <div className="py-1.5 text-center text-[10px] md:text-xs font-black text-white uppercase tracking-[0.3em] flex items-center justify-center gap-4">
-                <span className="w-2 h-2 bg-white rounded-full animate-ping" />
-                {statusText}
-                <span className="w-2 h-2 bg-white rounded-full animate-ping" />
-              </div>
+          <motion.div initial={{ y: -50 }} animate={{ y: 0 }} className="fixed top-0 left-0 right-0 z-[100]">
+            <div className="bg-gradient-to-r from-red-900 via-red-600 to-red-900 border-b border-white/20 py-1.5 text-center text-[10px] md:text-xs font-black text-white uppercase tracking-[0.3em] flex items-center justify-center gap-4">
+              <span className="w-2 h-2 bg-white rounded-full animate-ping" /> {statusText} <span className="w-2 h-2 bg-white rounded-full animate-ping" />
+            </div>
+          </motion.div>
+        )}
+
+        {isAuthModalOpen && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="fixed inset-0 z-[300] bg-black/95 backdrop-blur-xl flex items-center justify-center p-4">
+            <div className="bg-zinc-950 border border-white/10 w-full max-w-md rounded-2xl p-8 relative shadow-2xl">
+              <button onClick={() => setIsAuthModalOpen(false)} className="absolute top-4 right-4 text-white/50"><X /></button>
+              <h2 className="text-2xl font-horror text-primary mb-6 uppercase text-center tracking-widest">{authMode}</h2>
+              {authMode === "verify" ? (
+                <form onSubmit={(e) => {
+                  e.preventDefault();
+                  const val = (e.currentTarget.elements.namedItem("vcode") as HTMLInputElement).value;
+                  if (val.trim() === generateMasterCode(pendingEmail)) {
+                    setIsLoggedIn(true);
+                    localStorage.setItem("user_session", "true");
+                    setIsAuthModalOpen(false);
+                    toast({ title: "Verified!" });
+                  } else { toast({ variant: "destructive", title: "Wrong Code" }); }
+                }} className="space-y-6 text-center">
+                  <p className="text-white/80 text-[10px] uppercase">Enter key sent to your email, Please note that this may take a moment as we do not currently have an automated system..</p>
+                  <input name="vcode" placeholder="ENTER KEY" required className="w-full bg-white/5 border border-white/10 p-4 rounded text-white text-center font-mono" />
+                  <Button type="submit" className="w-full bg-primary font-bold py-6 uppercase">Verify Access</Button>
+                </form>
+              ) : (
+                <form onSubmit={handleAuthSubmit} className="space-y-4">
+                  <input name="email" type="email" placeholder="Email" required className="w-full bg-white/5 border border-white/10 p-3 rounded text-white" />
+                  <input name="password" type="password" placeholder="Password" required className="w-full bg-white/5 border border-white/10 p-3 rounded text-white" />
+                  <Button type="submit" className="w-full bg-primary font-bold uppercase py-6">{authMode}</Button>
+                  <button type="button" onClick={() => setAuthMode(authMode === "login" ? "register" : "login")} className="w-full text-xs text-white/40 hover:underline">{authMode === "login" ? "Register" : "Login"}</button>
+                </form>
+              )}
             </div>
           </motion.div>
         )}
 
         {isJoinModalOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[200] bg-black/95 backdrop-blur-xl flex items-center justify-center p-4"
-          >
-            <motion.div
-              initial={{ scale: 0.9, y: 20 }}
-              animate={{ scale: 1, y: 0 }}
-              className="bg-zinc-950 border border-white/10 w-full max-w-2xl rounded-2xl p-8 relative shadow-[0_0_50px_rgba(225,29,72,0.1)]"
-            >
-              <button
-                onClick={() => { setIsJoinModalOpen(false); setApplyType(null); }}
-                className="absolute top-4 right-4 text-white/50 hover:text-white transition-colors"
-              >
-                <X className="w-8 h-8" />
-              </button>
-
-              {!applyType ? (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="fixed inset-0 z-[200] bg-black/95 backdrop-blur-xl flex items-center justify-center p-4">
+            <div className="bg-zinc-950 border border-white/10 w-full max-w-2xl rounded-2xl p-8 relative overflow-y-auto max-h-[90vh]">
+              <button onClick={() => { setIsJoinModalOpen(false); setApplyType(null); }} className="absolute top-4 right-4 text-white/50"><X className="w-8 h-8" /></button>
+              {!isLoggedIn ? (
+                <div className="text-center py-10 space-y-6">
+                  <h2 className="text-3xl font-horror text-primary uppercase text-center">Access Denied</h2>
+                  <div className="space-y-2">
+                    <p className="text-white/70 text-center">You must be loged in to join the team.</p>
+                    <p className="text-white/40 text-[10px] uppercase tracking-wider">
+                      Here u can find more information, why we want that u are loged in before you can write an aplikation. 
+                      <button 
+                        onClick={() => {
+                          setIsJoinModalOpen(false);
+                          document.getElementById('faq-section')?.scrollIntoView({ behavior: 'smooth' });
+                        }}
+                        className="underline text-primary/80 hover:text-primary ml-1"
+                      >
+                        here
+                      </button>
+                    </p>
+                  </div>
+                  <div className="flex justify-center"><Button onClick={() => { setIsJoinModalOpen(false); setIsAuthModalOpen(true); }} className="bg-primary px-8 py-6 font-bold">LOG IN</Button></div>
+                </div>
+              ) : !applyType ? (
                 <div className="text-center space-y-8 py-10">
-                  <h2 className="text-4xl font-horror text-primary tracking-widest uppercase">Join the Entity</h2>
+                  <h2 className="text-4xl font-horror text-primary tracking-widest uppercase">Join the Team</h2>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <Button 
-                      onClick={() => setApplyType("tester")} 
-                      className="h-32 text-xl font-bold bg-white/5 hover:bg-primary/20 hover:border-primary border border-white/10 transition-all uppercase"
-                    >
-                      Apply for Game Tester
-                    </Button>
-                    <Button 
-                      onClick={() => setApplyType("dev")} 
-                      className="h-32 text-xl font-bold bg-white/5 hover:bg-primary/20 hover:border-primary border border-white/10 transition-all uppercase"
-                    >
-                      Apply for Dev Team
-                    </Button>
+                    <Button onClick={() => setApplyType("tester")} className="h-32 text-xl bg-white/5 hover:bg-primary/20 border border-white/10">GAME TESTER</Button>
+                    <Button onClick={() => setApplyType("dev")} className="h-32 text-xl bg-white/5 hover:bg-primary/20 border border-white/10">DEV TEAM</Button>
                   </div>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} className="space-y-6">
-                  <h2 className="text-2xl font-horror text-primary mb-2 uppercase tracking-widest text-center">
-                    Target: {applyType === "tester" ? "Game Tester" : "Dev Team"}
-                  </h2>
-
-                  <input type="hidden" name="Role_Selected" value={applyType} />
-
-                  {/* Row 1: Names */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <input name="First_Name" placeholder="First Name" required className="bg-white/5 border border-white/10 p-3 rounded text-white outline-none focus:border-primary h-[50px]" />
-                    <input name="Last_Name" placeholder="Last Name" required className="bg-white/5 border border-white/10 p-3 rounded text-white outline-none focus:border-primary h-[50px]" />
+                <form onSubmit={handleApplySubmit} className="space-y-4">
+                  <h2 className="text-2xl font-horror text-primary uppercase text-center mb-4">Application: {applyType}</h2>
+                  <div className="grid grid-cols-2 gap-4">
+                    <input name="firstName" placeholder="First Name" required className="bg-white/5 border border-white/10 p-3 rounded text-white w-full" />
+                    <input name="lastName" placeholder="Last Name" required className="bg-white/5 border border-white/10 p-3 rounded text-white w-full" />
                   </div>
-
-                  {/* Row 2: Email & Discord (Fixed Height) */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-8">
-                    <div className="flex flex-col">
-                      <input name="Email" type="email" placeholder="Email Address" required className="bg-white/5 border border-white/10 p-3 rounded text-white outline-none focus:border-primary h-[50px]" />
-                    </div>
-
-                    <div className="flex flex-col relative">
-                      <input 
-                        name="Discord" 
-                        placeholder="Discord Username" 
-                        className="bg-white/5 border border-white/10 p-3 rounded text-white outline-none focus:border-primary h-[50px]" 
-                      />
-                      <span className="absolute -bottom-5 left-1 text-[9px] text-white/30 whitespace-nowrap">
-                        (Optional, but recommended in case we lose connection to your email)
-                      </span>
-                    </div>
+                  <input name="email" type="email" placeholder="Email Address" required className="w-full bg-white/5 border border-white/10 p-3 rounded text-white" />
+                  <input name="discord" placeholder="Discord Username (Optional)" className="w-full bg-white/5 border border-white/10 p-3 rounded text-white" />
+                  <textarea name="experience" placeholder="Experience / Portfolio" required className="w-full bg-white/5 border border-white/10 p-3 rounded text-white h-32" />
+                  <div className="flex gap-4">
+                    <Button type="button" onClick={() => setApplyType(null)} variant="ghost" className="flex-1">Back</Button>
+                    <Button type="submit" className="flex-1 bg-primary font-bold">SEND APPLICATION</Button>
                   </div>
-
-                  {/* Row 3: Motivation */}
-                  <textarea 
-                    name="Motivation" 
-                    placeholder="Why should we choose you? Tell us about your motivation..." 
-                    required 
-                    rows={4}
-                    className="w-full bg-white/5 border border-white/10 p-3 rounded text-white resize-none outline-none focus:border-primary transition-all mt-2"
-                  />
-
-                  <Button type="submit" className="w-full bg-primary hover:bg-primary/80 text-white font-bold py-6 text-lg shadow-[0_0_20px_rgba(225,29,72,0.3)]">
-                    EXECUTE APPLICATION
-                  </Button>
-                  <button type="button" onClick={() => setApplyType(null)} className="w-full text-white/40 text-sm hover:underline mt-2">Back to Selection</button>
                 </form>
               )}
-            </motion.div>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      <header
-        className="fixed left-0 right-0 z-50 bg-black/80 backdrop-blur-md border-b border-white/5 transition-all duration-500"
-        style={{ top: isServerDown ? "28px" : "0px" }}
-      >
-        <div className="container mx-auto px-4 h-24 flex items-center justify-between py-2">
-          <div className="w-10">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="hover:bg-white/5">
-                  <Menu className="h-6 w-6 text-white" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-56 bg-black/95 border-white/10 text-white backdrop-blur-xl">
-                <DropdownMenuItem onClick={() => toast({ title: "Support", description: "projectplaytimeconnect@gmail.com" })} className="cursor-pointer hover:bg-white/10">
-                  <LifeBuoy className="mr-2 h-4 w-4" />
-                  <span>Support</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => toast({ title: "About Us", description: "Mob Entertainment: Creators of Poppy Playtime." })} className="cursor-pointer hover:bg-white/10">
-                  <Info className="mr-2 h-4 w-4" />
-                  <span>About Us</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setIsJoinModalOpen(true)} className="cursor-pointer bg-primary/20 hover:bg-primary/40 text-white font-bold transition-all">
-                  <UserPlus className="mr-2 h-4 w-4" />
-                  <span>Join Us</span>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-
-          <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center flex-1">
-            <img src={logoImg} alt="Poppy Playtime" className="h-16 md:h-20 object-contain drop-shadow-[0_0_15px_rgba(225,29,72,0.5)]" />
-          </motion.div>
-
-          <div className="w-10 flex justify-end">
-            <img src={mobLogo} alt="Mob Entertainment" className="h-8 object-contain opacity-50 hover:opacity-100 transition-opacity" />
-          </div>
-        </div>
+      <header className="fixed left-0 right-0 z-50 bg-black/80 backdrop-blur-md border-b border-white/5 h-24 flex items-center justify-between px-4" style={{ top: isServerDown ? "28px" : "0px" }}>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild><Button variant="ghost" size="icon"><Menu className="text-white" /></Button></DropdownMenuTrigger>
+          <DropdownMenuContent className="w-56 bg-black border-white/10 text-white">
+            <DropdownMenuItem onClick={() => toast({ title: "Support", description: "projectplaytimeconnect@gmail.com" })}><LifeBuoy className="mr-2 h-4 w-4" />Support</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => toast({ title: "About Us", description: "Mob Entertainment Fan-Project." })}><Info className="mr-2 h-4 w-4" />About Us</DropdownMenuItem>
+            {!isLoggedIn ? (
+              <DropdownMenuItem onClick={() => { setAuthMode("login"); setIsAuthModalOpen(true); }} className="text-primary border-t border-white/5"><LogIn className="mr-2 h-4 w-4" />Log In</DropdownMenuItem>
+            ) : (
+              <DropdownMenuItem onClick={() => { setIsLoggedIn(false); localStorage.removeItem("user_session"); }} className="text-red-500 border-t border-white/5"><LogOut className="mr-2 h-4 w-4" />Log Out</DropdownMenuItem>
+            )}
+            <DropdownMenuItem onClick={() => setIsJoinModalOpen(true)} className="bg-primary/20 font-bold"><UserPlus className="mr-2 h-4 w-4" />Join Us</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <img src={logoImg} alt="Logo" className="h-16 md:h-20" />
+        <img src={mobLogo} alt="Mob" className="h-8 opacity-50" />
       </header>
     </>
   );
