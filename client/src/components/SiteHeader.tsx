@@ -203,8 +203,8 @@ export function SiteHeader() {
         <DropdownMenu>
           <DropdownMenuTrigger asChild><Button variant="ghost" size="icon"><Menu className="text-white" /></Button></DropdownMenuTrigger>
           <DropdownMenuContent className="w-56 bg-black border-white/10 text-white">
-            <DropdownMenuItem onClick={() => toast({ title: "Support", description: "projectplaytimeconnect@gmail.com" })}><LifeBuoy className="mr-2 h-4 w-4" />Support</DropdownMenuItem>
-            <DropdownMenuItem onClick={() => toast({ title: "About Us", description: "Mob Entertainment Fan-Project." })}><Info className="mr-2 h-4 w-4" />About Us</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => toast({ title: "Support", description: "For any legal issues or problems in the games, please contact our support team. -- projectplaytimeconnect@gmail.com" })}><LifeBuoy className="mr-2 h-4 w-4" />Support</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => toast({ title: "About Us", description: "We are Mob Entertainment. We started small with our first horror game called “Poppy Playtime Chapter 1,” which was a huge success, so we seized the opportunity and released more. We hope you enjoy the new chapters and we hope to provide you with an unforgettable gaming experience for a long time to come." })}><Info className="mr-2 h-4 w-4" />About Us</DropdownMenuItem>
             {!isLoggedIn ? (
               <DropdownMenuItem onClick={() => { setAuthMode("login"); setIsAuthModalOpen(true); }} className="text-primary border-t border-white/5"><LogIn className="mr-2 h-4 w-4" />Log In</DropdownMenuItem>
             ) : (
