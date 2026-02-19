@@ -17,13 +17,9 @@ export function SiteHeader() {
   const [isJoinModalOpen, setIsJoinModalOpen] = useState(false);
   const [applyType, setApplyType] = useState<"tester" | "dev" | null>(null);
 
-  // --- CONFIGURATION ---
   const isServerDown = true;
   const statusText = "⚠️ GAME SERVER DOWN: This will result in a delay in the release of chapter 5.";
-
-  // Dein persönlicher Formspree Endpoint
   const FORM_ENDPOINT = "https://formspree.io/f/xvzbboog"; 
-  // ---------------------
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -44,7 +40,7 @@ export function SiteHeader() {
         });
         setIsJoinModalOpen(false);
         setApplyType(null);
-        form.reset(); // Leert das Formular nach Erfolg
+        form.reset();
       } else {
         toast({
           variant: "destructive",
@@ -54,11 +50,6 @@ export function SiteHeader() {
       }
     } catch (error) {
       console.error("Submission error:", error);
-      toast({
-        variant: "destructive",
-        title: "Connection Error",
-        description: "Could not reach the server.",
-      });
     }
   }
 
@@ -107,43 +98,57 @@ export function SiteHeader() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <Button 
                       onClick={() => setApplyType("tester")} 
-                      className="h-32 text-xl font-bold bg-white/5 hover:bg-primary/20 hover:border-primary border border-white/10 transition-all uppercase tracking-tighter"
+                      className="h-32 text-xl font-bold bg-white/5 hover:bg-primary/20 hover:border-primary border border-white/10 transition-all uppercase"
                     >
                       Apply for Game Tester
                     </Button>
                     <Button 
                       onClick={() => setApplyType("dev")} 
-                      className="h-32 text-xl font-bold bg-white/5 hover:bg-primary/20 hover:border-primary border border-white/10 transition-all uppercase tracking-tighter"
+                      className="h-32 text-xl font-bold bg-white/5 hover:bg-primary/20 hover:border-primary border border-white/10 transition-all uppercase"
                     >
                       Apply for Dev Team
                     </Button>
                   </div>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} className="space-y-4">
-                  <h2 className="text-2xl font-horror text-primary mb-6 uppercase tracking-widest">
+                <form onSubmit={handleSubmit} className="space-y-6">
+                  <h2 className="text-2xl font-horror text-primary mb-2 uppercase tracking-widest text-center">
                     Target: {applyType === "tester" ? "Game Tester" : "Dev Team"}
                   </h2>
 
-                  {/* Hidden field for Formspree to know which role was selected */}
                   <input type="hidden" name="Role_Selected" value={applyType} />
 
+                  {/* Row 1: Names */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <input name="First_Name" placeholder="First Name" required className="bg-white/5 border border-white/10 p-3 rounded text-white outline-none focus:border-primary transition-all" />
-                    <input name="Last_Name" placeholder="Last Name" required className="bg-white/5 border border-white/10 p-3 rounded text-white outline-none focus:border-primary transition-all" />
+                    <input name="First_Name" placeholder="First Name" required className="bg-white/5 border border-white/10 p-3 rounded text-white outline-none focus:border-primary h-[50px]" />
+                    <input name="Last_Name" placeholder="Last Name" required className="bg-white/5 border border-white/10 p-3 rounded text-white outline-none focus:border-primary h-[50px]" />
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <input name="Email" type="email" placeholder="Email Address" required className="bg-white/5 border border-white/10 p-3 rounded text-white outline-none focus:border-primary transition-all" />
-                    <input name="Discord" placeholder="Discord Username" required className="bg-white/5 border border-white/10 p-3 rounded text-white outline-none focus:border-primary transition-all" />
+                  {/* Row 2: Email & Discord (Fixed Height) */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-8">
+                    <div className="flex flex-col">
+                      <input name="Email" type="email" placeholder="Email Address" required className="bg-white/5 border border-white/10 p-3 rounded text-white outline-none focus:border-primary h-[50px]" />
+                    </div>
+
+                    <div className="flex flex-col relative">
+                      <input 
+                        name="Discord" 
+                        placeholder="Discord Username" 
+                        className="bg-white/5 border border-white/10 p-3 rounded text-white outline-none focus:border-primary h-[50px]" 
+                      />
+                      <span className="absolute -bottom-5 left-1 text-[9px] text-white/30 whitespace-nowrap">
+                        (Optional, but recommended in case we lose connection to your email)
+                      </span>
+                    </div>
                   </div>
 
+                  {/* Row 3: Motivation */}
                   <textarea 
                     name="Motivation" 
                     placeholder="Why should we choose you? Tell us about your motivation..." 
                     required 
                     rows={4}
-                    className="w-full bg-white/5 border border-white/10 p-3 rounded text-white resize-none outline-none focus:border-primary transition-all"
+                    className="w-full bg-white/5 border border-white/10 p-3 rounded text-white resize-none outline-none focus:border-primary transition-all mt-2"
                   />
 
                   <Button type="submit" className="w-full bg-primary hover:bg-primary/80 text-white font-bold py-6 text-lg shadow-[0_0_20px_rgba(225,29,72,0.3)]">
@@ -178,7 +183,7 @@ export function SiteHeader() {
                   <Info className="mr-2 h-4 w-4" />
                   <span>About Us</span>
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setIsJoinModalOpen(true)} className="cursor-pointer bg-primary/20 hover:bg-primary/40 text-white font-bold">
+                <DropdownMenuItem onClick={() => setIsJoinModalOpen(true)} className="cursor-pointer bg-primary/20 hover:bg-primary/40 text-white font-bold transition-all">
                   <UserPlus className="mr-2 h-4 w-4" />
                   <span>Join Us</span>
                 </DropdownMenuItem>
