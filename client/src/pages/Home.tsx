@@ -69,10 +69,12 @@ export default function Home() {
                 OUR TEAM
               </h2>
               <div className="space-y-6 font-display">
+
+                {/* OWNER */}
                 <div className="flex items-center justify-between border-b border-white/5 pb-4">
-                  <span className="text-white/60 uppercase tracking-widest text-sm">Owner</span>
+                  <span className="text-white/60 uppercase tracking-widest text-xs sm:text-sm">Owner</span>
                   <div className="flex items-center gap-2">
-                    <span className="text-white text-xl font-bold tracking-wider">Mob Entertainment</span>
+                    <span className="text-white text-lg sm:text-xl font-bold tracking-wider">Mob Entertainment</span>
                     <div className="bg-blue-500 rounded-full p-0.5" title="Verified">
                       <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="3">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
@@ -80,14 +82,47 @@ export default function Home() {
                     </div>
                   </div>
                 </div>
+
+                {/* CO-OWNER - MIT VERIFIED USER BADGE */}
                 <div className="flex items-center justify-between border-b border-white/5 pb-4">
-                  <span className="text-white/60 uppercase tracking-widest text-sm">Co-Owner</span>
-                  <span className="text-white text-xl font-bold tracking-wider">Jannek Fellenberg</span>
+                  <span className="text-white/60 uppercase tracking-widest text-xs sm:text-sm">Co-Owner</span>
+                  <div className="flex items-center gap-3">
+                    <span className="text-white text-lg sm:text-xl font-bold tracking-wider">Jannek Fellenberg</span>
+                    <div className="flex items-center gap-1.5 bg-blue-500/10 border border-blue-500/20 px-2 py-0.5 rounded-full" title="Verified User">
+                      <span className="text-[10px] text-blue-400 font-bold uppercase tracking-tighter">Verified User</span>
+                      <div className="bg-blue-500 rounded-full p-0.5">
+                        <svg className="w-2.5 h-2.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="4">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
                 </div>
+
+                {/* LEAD DEVELOPER */}
+                <div className="flex items-center justify-between border-b border-white/5 pb-4">
+                  <span className="text-white/60 uppercase tracking-widest text-xs sm:text-sm">Lead Developer</span>
+                  <span className="text-white text-lg sm:text-xl font-bold tracking-wider">Jannek Fellenberg, Bingu</span>
+                </div>
+
+                {/* DESIGNER */}
+                <div className="flex items-center justify-between border-b border-white/5 pb-4">
+                  <span className="text-white/60 uppercase tracking-widest text-xs sm:text-sm">Designer</span>
+                  <span className="text-white text-lg sm:text-xl font-bold tracking-wider">Jannek Fellenberg, Bingu</span>
+                </div>
+
+                {/* GAME TESTER */}
+                <div className="flex items-center justify-between border-b border-white/5 pb-4">
+                  <span className="text-white/60 uppercase tracking-widest text-xs sm:text-sm">Game Tester</span>
+                  <span className="text-white text-lg sm:text-xl font-bold tracking-wider">Abtin Jabar Kasim</span>
+                </div>
+
+                {/* COMMUNITY MANAGER */}
                 <div className="flex items-center justify-between">
-                  <span className="text-white/60 uppercase tracking-widest text-sm">Game Tester</span>
-                  <span className="text-white text-xl font-bold tracking-wider">Abtin Jabar Kasim</span>
+                  <span className="text-white/60 uppercase tracking-widest text-xs sm:text-sm">Community Manager</span>
+                  <span className="text-white text-lg sm:text-xl font-bold tracking-wider">Jannek Fellenberg</span>
                 </div>
+
               </div>
             </div>
           </motion.div>
