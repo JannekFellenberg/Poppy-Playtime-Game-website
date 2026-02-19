@@ -56,6 +56,41 @@ export default function Home() {
               </div>
             ))}
           </div>
+
+          {/* Credits Section */}
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="mt-20 pt-16 border-t border-white/5"
+          >
+            <div className="bg-black/40 backdrop-blur-sm p-8 rounded-lg border border-white/5 max-w-2xl mx-auto">
+              <h2 className="text-primary font-horror text-4xl text-center mb-8 tracking-widest">
+                OUR TEAM
+              </h2>
+              <div className="space-y-6 font-display">
+                <div className="flex items-center justify-between border-b border-white/5 pb-4">
+                  <span className="text-white/60 uppercase tracking-widest text-sm">Owner</span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-white text-xl font-bold tracking-wider">Mob Entertainment</span>
+                    <div className="bg-blue-500 rounded-full p-0.5" title="Verified">
+                      <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="3">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between border-b border-white/5 pb-4">
+                  <span className="text-white/60 uppercase tracking-widest text-sm">Co-Owner</span>
+                  <span className="text-white text-xl font-bold tracking-wider">Seth Belanger</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-white/60 uppercase tracking-widest text-sm">Game Tester</span>
+                  <span className="text-white text-xl font-bold tracking-wider">Poppy Community</span>
+                </div>
+              </div>
+            </div>
+          </motion.div>
         </div>
       </section>
 
