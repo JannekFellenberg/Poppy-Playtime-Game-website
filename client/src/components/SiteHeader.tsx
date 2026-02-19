@@ -27,7 +27,7 @@ export function SiteHeader() {
   }, []);
 
   const isServerDown = true;
-  const statusText = "⚠️ Mobile bug: The GUI is currently broken on mobile. We will resolve this issue as soon as possible.";
+  const statusText = "⚠️ Mobile bug: The GUI is currently broken on mobile. Fix in progress..";
   const FORM_ENDPOINT = "https://formspree.io/f/xvzbboog"; 
 
   const SECRET_KEY = "MOB"; 
