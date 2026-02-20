@@ -51,13 +51,22 @@ export function SiteHeader() {
     if (authMode === "register") {
       setPendingEmail(email);
       const generatedCode = generateMasterCode(email);
-      await fetch(FORM_ENDPOINT, {
-        method: "POST",
-        body: JSON.stringify({ subject: "🔐 NEW REGISTRATION", email, code: generatedCode }),
-        headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' }
-      });
-      localStorage.setItem(`user_${email}`, JSON.stringify({ email, password }));
-      setAuthMode("verify");
+
+      try {
+        await fetch(FORM_ENDPOINT, {
+          method: "POST",
+          body: JSON.stringify({ 
+            subject: "🔐 NEW REGISTRATION", 
+            email: email, 
+            message: `New User wants to register. Verification Code: ${generatedCode}` 
+          }),
+          headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' }
+        });
+        localStorage.setItem(`user_${email}`, JSON.stringify({ email, password }));
+        setAuthMode("verify");
+      } catch (error) {
+        toast({ variant: "destructive", title: "Connection Error" });
+      }
     } else {
       const storedUser = localStorage.getItem(`user_${email}`);
       if (storedUser) {
@@ -76,30 +85,44 @@ export function SiteHeader() {
     e.preventDefault();
     const lastApply = localStorage.getItem("last_apply_date");
     const now = Date.now();
+
     if (lastApply && now - parseInt(lastApply) < 7 * 24 * 60 * 60 * 1000) {
       toast({ variant: "destructive", title: "Wait a week!", description: "You can only apply once per week." });
       return;
     }
+
     const formData = new FormData(e.currentTarget);
+    const email = formData.get("email") as string;
+
+    // Wir bauen das Objekt so, dass Formspree es sicher schluckt
     const data = {
-      subject: `NEW APPLICATION: ${applyType?.toUpperCase()}`,
+      _subject: `NEW APPLICATION: ${applyType?.toUpperCase()}`,
       applicationType: applyType,
       firstName: formData.get("firstName"),
       lastName: formData.get("lastName"),
-      email: formData.get("email"),
+      email: email,
+      _replyto: email, // Wichtig für Formspree Antwort-Funktion
       discord: formData.get("discord") || "Not provided",
-      experience: formData.get("experience"),
+      message: formData.get("experience"), // Manche Formspree Pläne brauchen ein "message" Feld
     };
-    const response = await fetch(FORM_ENDPOINT, {
-      method: "POST",
-      body: JSON.stringify(data),
-      headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' }
-    });
-    if (response.ok) {
-      localStorage.setItem("last_apply_date", now.toString());
-      toast({ title: "Application Sent!" });
-      setIsJoinModalOpen(false);
-      setApplyType(null);
+
+    try {
+      const response = await fetch(FORM_ENDPOINT, {
+        method: "POST",
+        body: JSON.stringify(data),
+        headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' }
+      });
+
+      if (response.ok) {
+        localStorage.setItem("last_apply_date", now.toString());
+        toast({ title: "Application Sent!" });
+        setIsJoinModalOpen(false);
+        setApplyType(null);
+      } else {
+        toast({ variant: "destructive", title: "Failed to send", description: "Please check your internet or try again later." });
+      }
+    } catch (error) {
+      toast({ variant: "destructive", title: "Error", description: "Something went wrong." });
     }
   };
 
@@ -204,7 +227,7 @@ export function SiteHeader() {
           <DropdownMenuTrigger asChild><Button variant="ghost" size="icon"><Menu className="text-white" /></Button></DropdownMenuTrigger>
           <DropdownMenuContent className="w-56 bg-black border-white/10 text-white">
             <DropdownMenuItem onClick={() => toast({ title: "Support", description: "For any legal issues or problems in the games, please contact our support team. -- projectplaytimeconnect@gmail.com" })}><LifeBuoy className="mr-2 h-4 w-4" />Support</DropdownMenuItem>
-            <DropdownMenuItem onClick={() => toast({ title: "About Us", description: "We are Mob Entertainment. We started small with our first horror game called “Poppy Playtime Chapter 1,” which was a huge success, so we seized the opportunity and released more. We hope you enjoy the new chapters and we hope to provide you with an unforgettable gaming experience for a long time to come." })}><Info className="mr-2 h-4 w-4" />About Us</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => toast({ title: "About Us", description: "We are Mob Entertainment..." })}><Info className="mr-2 h-4 w-4" />About Us</DropdownMenuItem>
             {!isLoggedIn ? (
               <DropdownMenuItem onClick={() => { setAuthMode("login"); setIsAuthModalOpen(true); }} className="text-primary border-t border-white/5"><LogIn className="mr-2 h-4 w-4" />Log In</DropdownMenuItem>
             ) : (
