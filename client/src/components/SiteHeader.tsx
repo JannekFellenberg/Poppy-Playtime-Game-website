@@ -1,6 +1,7 @@
 import { motion, AnimatePresence } from "framer-motion";
 import logoImg from "@assets/IMG_7523_1771370535766.png";
 import mobLogo from "@assets/IMG_3902_1771409980443.webp";
+// KORRIGIERTER IMPORT - Removed non-existent huggy image to fix the build
 import { useState, useEffect } from "react";
 import {
   DropdownMenu,
@@ -94,16 +95,15 @@ export function SiteHeader() {
     const formData = new FormData(e.currentTarget);
     const email = formData.get("email") as string;
 
-    // Wir bauen das Objekt so, dass Formspree es sicher schluckt
     const data = {
       _subject: `NEW APPLICATION: ${applyType?.toUpperCase()}`,
       applicationType: applyType,
       firstName: formData.get("firstName"),
       lastName: formData.get("lastName"),
       email: email,
-      _replyto: email, // Wichtig für Formspree Antwort-Funktion
+      _replyto: email, 
       discord: formData.get("discord") || "Not provided",
-      message: formData.get("experience"), // Manche Formspree Pläne brauchen ein "message" Feld
+      message: formData.get("experience"), 
     };
 
     try {
@@ -153,7 +153,7 @@ export function SiteHeader() {
                     toast({ title: "Verified!" });
                   } else { toast({ variant: "destructive", title: "Wrong Code" }); }
                 }} className="space-y-6 text-center">
-                  <p className="text-white/80 text-[10px] uppercase">Enter key sent to your email, Please note that this may take a moment as we do not currently have an automated system..</p>
+                  <p className="text-white/80 text-[10px] uppercase">Enter key sent to your email...</p>
                   <input name="vcode" placeholder="ENTER KEY" required className="w-full bg-white/5 border border-white/10 p-4 rounded text-white text-center font-mono" />
                   <Button type="submit" className="w-full bg-primary font-bold py-6 uppercase">Verify Access</Button>
                 </form>
@@ -171,52 +171,43 @@ export function SiteHeader() {
 
         {isJoinModalOpen && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="fixed inset-0 z-[200] bg-black/95 backdrop-blur-xl flex items-center justify-center p-4">
-            <div className="bg-zinc-950 border border-white/10 w-full max-w-2xl rounded-2xl p-8 relative overflow-y-auto max-h-[90vh]">
-              <button onClick={() => { setIsJoinModalOpen(false); setApplyType(null); }} className="absolute top-4 right-4 text-white/50"><X className="w-8 h-8" /></button>
-              {!isLoggedIn ? (
-                <div className="text-center py-10 space-y-6">
-                  <h2 className="text-3xl font-horror text-primary uppercase text-center">Access Denied</h2>
-                  <div className="space-y-2">
+            <div className="bg-zinc-950 border border-white/10 w-full max-w-3xl rounded-2xl p-8 relative overflow-hidden shadow-2xl">
+
+              {/* HUGGY BILD - Removed since file is missing to fix the build */}
+              <button onClick={() => { setIsJoinModalOpen(false); setApplyType(null); }} className="absolute top-4 right-4 text-white/50 z-20 hover:text-white transition-colors"><X className="w-8 h-8" /></button>
+
+              <div className="relative z-10">
+                {!isLoggedIn ? (
+                  <div className="text-center py-10 space-y-6">
+                    <h2 className="text-3xl font-horror text-primary uppercase text-center tracking-tighter">Access Denied</h2>
                     <p className="text-white/70 text-center">You must be loged in to join the team.</p>
-                    <p className="text-white/40 text-[10px] uppercase tracking-wider">
-                      Here u can find more information, why we want that u are loged in before you can write an aplikation. 
-                      <button 
-                        onClick={() => {
-                          setIsJoinModalOpen(false);
-                          document.getElementById('faq-section')?.scrollIntoView({ behavior: 'smooth' });
-                        }}
-                        className="underline text-primary/80 hover:text-primary ml-1"
-                      >
-                        here
-                      </button>
-                    </p>
+                    <div className="flex justify-center"><Button onClick={() => { setIsJoinModalOpen(false); setIsAuthModalOpen(true); }} className="bg-primary px-8 py-6 font-bold">LOG IN</Button></div>
                   </div>
-                  <div className="flex justify-center"><Button onClick={() => { setIsJoinModalOpen(false); setIsAuthModalOpen(true); }} className="bg-primary px-8 py-6 font-bold">LOG IN</Button></div>
-                </div>
-              ) : !applyType ? (
-                <div className="text-center space-y-8 py-10">
-                  <h2 className="text-4xl font-horror text-primary tracking-widest uppercase">Join the Team</h2>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <Button onClick={() => setApplyType("tester")} className="h-32 text-xl bg-white/5 hover:bg-primary/20 border border-white/10">GAME TESTER</Button>
-                    <Button onClick={() => setApplyType("dev")} className="h-32 text-xl bg-white/5 hover:bg-primary/20 border border-white/10">DEV TEAM</Button>
+                ) : !applyType ? (
+                  <div className="text-center space-y-8 py-10">
+                    <h2 className="text-4xl font-horror text-primary tracking-widest uppercase">Join the Team</h2>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-xl mx-auto md:mx-0 md:pr-32">
+                      <Button onClick={() => setApplyType("tester")} className="h-32 text-xl bg-white/5 hover:bg-primary/20 border border-white/10 backdrop-blur-sm shadow-lg">GAME TESTER</Button>
+                      <Button onClick={() => setApplyType("dev")} className="h-32 text-xl bg-white/5 hover:bg-primary/20 border border-white/10 backdrop-blur-sm shadow-lg">DEV TEAM</Button>
+                    </div>
                   </div>
-                </div>
-              ) : (
-                <form onSubmit={handleApplySubmit} className="space-y-4">
-                  <h2 className="text-2xl font-horror text-primary uppercase text-center mb-4">Application: {applyType}</h2>
-                  <div className="grid grid-cols-2 gap-4">
-                    <input name="firstName" placeholder="First Name" required className="bg-white/5 border border-white/10 p-3 rounded text-white w-full" />
-                    <input name="lastName" placeholder="Last Name" required className="bg-white/5 border border-white/10 p-3 rounded text-white w-full" />
-                  </div>
-                  <input name="email" type="email" placeholder="Email Address" required className="w-full bg-white/5 border border-white/10 p-3 rounded text-white" />
-                  <input name="discord" placeholder="Discord Username (Optional)" className="w-full bg-white/5 border border-white/10 p-3 rounded text-white" />
-                  <textarea name="experience" placeholder="Experience / Portfolio" required className="w-full bg-white/5 border border-white/10 p-3 rounded text-white h-32" />
-                  <div className="flex gap-4">
-                    <Button type="button" onClick={() => setApplyType(null)} variant="ghost" className="flex-1">Back</Button>
-                    <Button type="submit" className="flex-1 bg-primary font-bold">SEND APPLICATION</Button>
-                  </div>
-                </form>
-              )}
+                ) : (
+                  <form onSubmit={handleApplySubmit} className="space-y-4 max-w-lg">
+                    <h2 className="text-2xl font-horror text-primary uppercase mb-4 tracking-wider text-left">Application: {applyType}</h2>
+                    <div className="grid grid-cols-2 gap-4">
+                      <input name="firstName" placeholder="First Name" required className="bg-white/5 border border-white/10 p-3 rounded text-white w-full" />
+                      <input name="lastName" placeholder="Last Name" required className="bg-white/5 border border-white/10 p-3 rounded text-white w-full" />
+                    </div>
+                    <input name="email" type="email" placeholder="Email Address" required className="w-full bg-white/5 border border-white/10 p-3 rounded text-white" />
+                    <input name="discord" placeholder="Discord Username (Optional)" className="w-full bg-white/5 border border-white/10 p-3 rounded text-white" />
+                    <textarea name="experience" placeholder="Experience / Portfolio" required className="w-full bg-white/5 border border-white/10 p-3 rounded text-white h-32" />
+                    <div className="flex gap-4">
+                      <Button type="button" onClick={() => setApplyType(null)} variant="ghost" className="flex-1">Back</Button>
+                      <Button type="submit" className="flex-1 bg-primary font-bold">SEND APPLICATION</Button>
+                    </div>
+                  </form>
+                )}
+              </div>
             </div>
           </motion.div>
         )}
@@ -226,7 +217,7 @@ export function SiteHeader() {
         <DropdownMenu>
           <DropdownMenuTrigger asChild><Button variant="ghost" size="icon"><Menu className="text-white" /></Button></DropdownMenuTrigger>
           <DropdownMenuContent className="w-56 bg-black border-white/10 text-white">
-            <DropdownMenuItem onClick={() => toast({ title: "Support", description: "For any legal issues or problems in the games, please contact our support team. -- projectplaytimeconnect@gmail.com" })}><LifeBuoy className="mr-2 h-4 w-4" />Support</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => toast({ title: "Support", description: "projectplaytimeconnect@gmail.com" })}><LifeBuoy className="mr-2 h-4 w-4" />Support</DropdownMenuItem>
             <DropdownMenuItem onClick={() => toast({ title: "About Us", description: "We are Mob Entertainment..." })}><Info className="mr-2 h-4 w-4" />About Us</DropdownMenuItem>
             {!isLoggedIn ? (
               <DropdownMenuItem onClick={() => { setAuthMode("login"); setIsAuthModalOpen(true); }} className="text-primary border-t border-white/5"><LogIn className="mr-2 h-4 w-4" />Log In</DropdownMenuItem>
