@@ -173,12 +173,26 @@ export function SiteHeader() {
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="fixed inset-0 z-[200] bg-black/95 backdrop-blur-xl flex items-center justify-center p-4">
             <div className="bg-zinc-950 border border-white/10 w-full max-w-3xl rounded-2xl p-8 relative overflow-hidden shadow-2xl">
 
-              {/* HUGGY BILD - Positioniert im markierten Bereich */}
-              <img 
+              {/* HUGGY BILD - VERBESSERTES TIMING UND POSITION */}
+              <motion.img 
+                key={applyType ? "apply" : isLoggedIn ? "selection" : "denied"}
+                initial={{ y: 250, x: 50, opacity: 0 }} 
+                animate={{ y: 0, x: 0, opacity: 1 }}
+                transition={{ 
+                  type: "spring", 
+                  damping: 20, 
+                  stiffness: 100, 
+                  duration: 0.4 // Viel schnellere Reaktion
+                }}
                 src={huggyImg} 
                 alt="Huggy" 
-                className="absolute bottom-[-20px] right-[-20px] w-48 md:w-72 opacity-100 pointer-events-none z-0" 
+                className={`absolute pointer-events-none z-0 object-contain
+                  ${!isLoggedIn 
+                    ? "bottom-[-10px] right-[-10px] w-48 md:w-64" 
+                    : "bottom-[-30px] right-[-20px] w-72 md:w-[450px] opacity-100" // Er rückt näher ans Formular
+                  }`} 
               />
+
               <button onClick={() => { setIsJoinModalOpen(false); setApplyType(null); }} className="absolute top-4 right-4 text-white/50 z-20 hover:text-white transition-colors"><X className="w-8 h-8" /></button>
 
               <div className="relative z-10">
@@ -191,13 +205,13 @@ export function SiteHeader() {
                 ) : !applyType ? (
                   <div className="text-center space-y-8 py-10">
                     <h2 className="text-4xl font-horror text-primary tracking-widest uppercase">Join the Team</h2>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-xl mx-auto md:mx-0 md:pr-32">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-xl mx-auto md:mx-0 md:pr-24">
                       <Button onClick={() => setApplyType("tester")} className="h-32 text-xl bg-white/5 hover:bg-primary/20 border border-white/10 backdrop-blur-sm shadow-lg">GAME TESTER</Button>
                       <Button onClick={() => setApplyType("dev")} className="h-32 text-xl bg-white/5 hover:bg-primary/20 border border-white/10 backdrop-blur-sm shadow-lg">DEV TEAM</Button>
                     </div>
                   </div>
                 ) : (
-                  <form onSubmit={handleApplySubmit} className="space-y-4 max-w-lg">
+                  <form onSubmit={handleApplySubmit} className="space-y-4 max-w-lg md:pr-16">
                     <h2 className="text-2xl font-horror text-primary uppercase mb-4 tracking-wider text-left">Application: {applyType}</h2>
                     <div className="grid grid-cols-2 gap-4">
                       <input name="firstName" placeholder="First Name" required className="bg-white/5 border border-white/10 p-3 rounded text-white w-full" />
