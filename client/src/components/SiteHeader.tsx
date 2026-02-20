@@ -1,7 +1,7 @@
 import { motion, AnimatePresence } from "framer-motion";
 import logoImg from "@assets/IMG_7523_1771370535766.png";
 import mobLogo from "@assets/IMG_3902_1771409980443.webp";
-// KORRIGIERTER IMPORT - Removed non-existent huggy image to fix the build
+import huggyImg from "@assets/huggy_aplikation-Photoroom_1771593777088.png";
 import { useState, useEffect } from "react";
 import {
   DropdownMenu,
@@ -173,7 +173,12 @@ export function SiteHeader() {
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="fixed inset-0 z-[200] bg-black/95 backdrop-blur-xl flex items-center justify-center p-4">
             <div className="bg-zinc-950 border border-white/10 w-full max-w-3xl rounded-2xl p-8 relative overflow-hidden shadow-2xl">
 
-              {/* HUGGY BILD - Removed since file is missing to fix the build */}
+              {/* HUGGY BILD - Positioniert im markierten Bereich */}
+              <img 
+                src={huggyImg} 
+                alt="Huggy" 
+                className="absolute bottom-[-20px] right-[-20px] w-48 md:w-72 opacity-100 pointer-events-none z-0" 
+              />
               <button onClick={() => { setIsJoinModalOpen(false); setApplyType(null); }} className="absolute top-4 right-4 text-white/50 z-20 hover:text-white transition-colors"><X className="w-8 h-8" /></button>
 
               <div className="relative z-10">
